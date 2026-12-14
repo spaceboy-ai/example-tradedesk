@@ -1,0 +1,14 @@
+{
+    "$comment": "Initial-load budget for the signed-out pages (scripts/verify-perf-budget.mjs, run by check:web, check:all and CI on a production build). Sizes are what a first-time visitor downloads, compressed the way the platform serves them (brotli for text; fonts as shipped; images excluded). Set 2026-11-28 from a measured production build of the starter and of zfreight (landing: JS 268 KB, CSS 87 KB, total 519 KB) plus ~20% headroom. Raising a number is allowed, but do it on purpose: change it here with a $comment saying what grew and why (e.g. \"+40 KB JS: map widget on the landing page\"), never to make a red check pass.",
+    "pages": [
+        { "name": "landing (signed out)", "path": "/" },
+        { "name": "sign-in", "path": "/login" }
+    ],
+    "budgets": {
+        "jsKb": 320,
+        "cssKb": 110,
+        "totalKb": 650,
+        "renderBlockingRequests": 1,
+        "crossOriginRenderBlockingRequests": 0
+    }
+}

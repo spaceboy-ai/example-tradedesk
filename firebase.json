@@ -1,0 +1,36 @@
+{
+    "functions": [
+        {
+            "source": "firebase/functions",
+            "codebase": "default",
+            "predeploy": ["npm --prefix firebase/functions run build"]
+        }
+    ],
+    "hosting": {
+        "public": "web/app/dist",
+        "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+        "rewrites": [
+            { "source": "/assets/**", "destination": "/__missing-asset__" },
+            { "source": "**", "destination": "/index.html" }
+        ],
+        "headers": [
+            {
+                "source": "**",
+                "headers": [
+                    { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+                    { "key": "X-Content-Type-Options", "value": "nosniff" }
+                ]
+            },
+            { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+        ]
+    },
+    "emulators": {
+        "functions": {
+            "host": "127.0.0.1",
+            "port": 5001
+        },
+        "ui": {
+            "enabled": false
+        }
+    }
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- The starter's neutral placeholder: one off-white square on a near-black
+         tile, the same as the default iOS icon and favicons. Replaced by the
+         project's own icon (scripts/lib/stamp-app-icon.py). -->
+    <path
+        android:fillColor="#E9E6DC"
+        android:pathData="M36,36 h36 v36 h-36 z" />
+</vector>

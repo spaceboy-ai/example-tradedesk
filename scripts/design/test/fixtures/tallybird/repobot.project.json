@@ -1,0 +1,12 @@
+{
+    "marketing": {
+        "siteName": "Tallybird",
+        "pages": [{ "id": "landing", "path": "/", "title": "Tallybird" }]
+    },
+    "dashboard": {
+        "destinations": [
+            { "id": "split", "path": "/split", "label": "Split" },
+            { "id": "history", "path": "/history", "label": "History" }
+        ]
+    }
+}

@@ -1,0 +1,14 @@
+Subject: Your Fieldnote sign-in code: 482913
+
+Your sign-in code
+
+Enter this code in Fieldnote to finish signing in. It expires in 10 minutes.
+
+    482913
+
+Or sign in with this link:
+https://auth.example.test/confirm?token=sample-link-token-for-a-rendered-email
+
+--
+You received this because someone asked to sign in to Fieldnote with this address. If it was not you, ignore this email; nothing changes.
+Fieldnote · Northgate Works, Inc.

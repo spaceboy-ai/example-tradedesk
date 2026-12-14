@@ -1,0 +1,98 @@
+# Accounts as teams (docs/authorization.md, "Shared data: the account is the
+# team"). Everyone in an account shares the rows the app keys by account id.
+# An OWNER invites people by email link; they join as MEMBER, and an OWNER
+# can promote them. Root fields are declared here (not in the app-owned
+# Schema.gql) so a kernel refresh delivers them.
+
+enum AccountRole {
+    OWNER
+    MEMBER
+}
+
+type AccountInvitation {
+    id: Id!
+    email: String!
+    invitedBy: User!
+    createdTime: Instant!
+    expiresTime: Instant!
+}
+
+type AccountInvitationLink {
+    invitation: AccountInvitation!
+    "The link that accepts the invitation. Shown once: only its hash is stored."
+    acceptUrl: String!
+    "False when no email went out (mail not configured, or a test persona): pass the link on yourself."
+    emailSent: Boolean!
+}
+
+"What accepting an invitation would do, for the invited person to read first."
+type AccountInvitationPreview {
+    "The account's name as its owner wrote it (links removed, shortened)."
+    accountName: String!
+    "The inviter's name as they wrote it (links removed, shortened)."
+    invitedByName: String!
+    "The inviter's verified email address."
+    invitedByEmail: String!
+    expiresTime: Instant!
+    "True when the caller is already in that account (accepting changes nothing)."
+    alreadyMember: Boolean!
+}
+
+input InviteToAccountInput {
+    "The person joins as MEMBER; an owner can make them an owner afterwards."
+    email: String!
+}
+
+input AcceptAccountInvitationInput {
+    "The `invitation` parameter of the link."
+    token: String!
+    """
+    Must be true to move out of your current account: what you made there
+    stays behind and you can no longer open it. Not needed when you are
+    already in the inviting account.
+    """
+    leaveCurrentAccount: Boolean
+}
+
+input RevokeAccountInvitationInput {
+    objectId: Id!
+}
+
+input RemoveAccountMemberInput {
+    userId: Id!
+}
+
+input SetAccountMemberRoleInput {
+    userId: Id!
+    role: AccountRole!
+}
+
+input RenameAccountInput {
+    "Plain text: links and web addresses are removed; at most 60 characters."
+    name: String!
+}
+
+extend type Query {
+    "The people in the caller's account, owners first."
+    accountMembers: [User!]!
+    "Pending invitations into the caller's account (owners only)."
+    accountInvitations: [AccountInvitation!]!
+    "Who is inviting the signed-in caller, and into which account. Only the invited address can read it."
+    accountInvitationPreview(token: String!): AccountInvitationPreview!
+}
+
+extend type Mutation {
+    "Invites an email address into the caller's account as MEMBER (owners only) and emails the link. Limited per inviter and per address per day."
+    inviteToAccount(input: InviteToAccountInput!): AccountInvitationLink!
+    "Moves the signed-in caller into the inviting account as MEMBER. Their email must be the invited address."
+    acceptAccountInvitation(input: AcceptAccountInvitationInput!): User!
+    revokeAccountInvitation(input: RevokeAccountInvitationInput!): Boolean!
+    "Removes a person from the caller's account (owners only); they get a fresh account of their own."
+    removeAccountMember(input: RemoveAccountMemberInput!): Boolean!
+    "Makes someone in the caller's account an OWNER or a MEMBER (owners only). An account keeps at least one owner."
+    setAccountMemberRole(input: SetAccountMemberRoleInput!): User!
+    "Renames the caller's account (owners only). The name appears in invitation emails."
+    renameAccount(input: RenameAccountInput!): Account!
+    "The caller leaves their account for a fresh one of their own."
+    leaveAccount: User!
+}

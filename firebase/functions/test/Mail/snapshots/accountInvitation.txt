@@ -1,0 +1,18 @@
+Subject: You are invited to join a team on Northlight Lists
+
+You are invited to join a team
+
+Someone using Northlight Lists invited this address to join their team. Everyone in a team sees the same data.
+
+Invited by (name as they wrote it): Mara Okafor, mara@example.com
+
+Team name (as they wrote it): The Okafor house
+
+Open the link and sign in with this email address to see the invitation before you decide. Joining moves you out of your current account on Northlight Lists. The link works for 14 days.
+
+See the invitation:
+https://app.example.test/team?invitation=placeholder-token
+
+--
+You received this because someone entered this address on Northlight Lists. If you were not expecting it, ignore this email; nothing happens unless you accept.
+Fieldnote · Northgate Works, Inc.

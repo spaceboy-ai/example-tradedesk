@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>History: Tallybird</title>
+        <style>
+            * { box-sizing: border-box; }
+            html, body { margin: 0; background: #f5f1e8; color: #1b1a17; font: 16px/1.5 "Inter", system-ui, sans-serif; }
+            .column { max-width: 480px; margin: 0 auto; padding: 16px; }
+            .top { display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
+            .top h1 { font: 600 24px "Fraunces", Georgia, serif; margin: 0; }
+            .top a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: #1b1a17; font-size: 14px; }
+            .list { background: #ffffff; border: 1px solid #d9d2c3; border-radius: 12px; padding: 0 16px; margin: 16px 0; }
+            .item { display: flex; justify-content: space-between; align-items: center; min-height: 64px; border-bottom: 1px solid #d9d2c3; }
+            .item:last-child { border-bottom: 0; }
+            .item strong { font-size: 17px; font-weight: 600; }
+            .item span { color: #5f5a52; font-size: 14px; }
+            .primary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; background: #0b6e4f; color: #ffffff; border-radius: 12px; font-weight: 600; text-decoration: none; }
+        </style>
+    </head>
+    <body>
+        <div class="column">
+            <div class="top" data-region="top">
+                <h1>History</h1>
+                <a href="/">Home</a>
+            </div>
+            <main>
+                <section class="list" data-region="list">
+                    <div class="item"><div><strong>Thursday shop</strong><br /><span>27 Nov, 3 people</span></div><strong>€52.55</strong></div>
+                    <div class="item"><div><strong>Electricity, November</strong><br /><span>24 Nov, 3 people</span></div><strong>€87.30</strong></div>
+                    <div class="item"><div><strong>Pizza night</strong><br /><span>21 Nov, 4 people</span></div><strong>€46.00</strong></div>
+                    <div class="item"><div><strong>Monday shop</strong><br /><span>17 Nov, 3 people</span></div><strong>€38.15</strong></div>
+                </section>
+                <section data-region="action">
+                    <a class="primary" href="/split" data-primary>Split a new bill</a>
+                </section>
+            </main>
+        </div>
+    </body>
+</html>

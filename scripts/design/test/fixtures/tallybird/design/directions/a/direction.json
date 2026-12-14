@@ -1,0 +1,22 @@
+{
+    "id": "a",
+    "name": "Kitchen table",
+    "idea": "Warm paper, bottle-green action, a soft serif for totals. Calm, exact, friendly.",
+    "character": "consumer",
+    "archetype": "single-column",
+    "tokens": {
+        "ground": "#f5f1e8",
+        "surface": "#ffffff",
+        "ink": "#1b1a17",
+        "muted": "#5f5a52",
+        "hairline": "#d9d2c3",
+        "accent": "#0b6e4f",
+        "signal": "#e4572e",
+        "display": "Fraunces",
+        "text": "Inter",
+        "mono": "JetBrains Mono",
+        "radius": 12,
+        "radii": [12, 24],
+        "density": "comfortable"
+    }
+}

@@ -1,0 +1,66 @@
+# Personal access tokens (docs/clients.md): long-lived bearer credentials for
+# scripts, CLIs, bots and desktop shells. A request with a token runs as the
+# user who created it, so every access rule applies unchanged. Root fields are
+# declared here (not in the app-owned Schema.gql) so a kernel refresh delivers
+# them.
+
+enum AccessTokenStatus {
+    ACTIVE
+    EXPIRED
+    REVOKED
+}
+
+type AccessToken {
+    id: Id!
+    "What uses the token, as its creator named it."
+    name: String!
+    "The first characters of the secret (`sbat_` and four more), to tell tokens apart."
+    displayPrefix: String!
+    "Mutations are refused when true."
+    readOnly: Boolean!
+    "True only when an operator created it as an operator token."
+    operator: Boolean!
+    status: AccessTokenStatus!
+    createdTime: Instant!
+    expiresTime: Instant!
+    "Updated at most every 15 minutes."
+    lastUsedTime: Instant
+    "The caller's IP address at the last recorded use (updated with lastUsedTime)."
+    lastUsedIp: String
+    "The caller's User-Agent at the last recorded use, at most 256 characters."
+    lastUsedUserAgent: String
+    revokedTime: Instant
+}
+
+type CreatedAccessToken {
+    accessToken: AccessToken!
+    "The secret (`sbat_...`). Shown once: only its hash is stored. Send it as `Authorization: Bearer <secret>`."
+    secret: String!
+}
+
+input CreateAccessTokenInput {
+    "What will use the token (\"nightly export\", \"kiosk in the shop\"); 1 to 80 characters."
+    name: String!
+    "Days until it expires: 1 to 365, default 90."
+    expiresInDays: Int
+    "Refuse every mutation made with the token."
+    readOnly: Boolean
+    "Operators only: the token may use operator-only fields while its creator is an operator."
+    operator: Boolean
+}
+
+input RevokeAccessTokenInput {
+    objectId: Id!
+}
+
+extend type Query {
+    "The caller's own access tokens, newest first."
+    accessTokens: [AccessToken!]!
+}
+
+extend type Mutation {
+    "Creates an access token for the signed-in caller (a session, not another token). The secret is returned once."
+    createAccessToken(input: CreateAccessTokenInput!): CreatedAccessToken!
+    "Revokes one of the caller's own access tokens; requests with it fail from then on."
+    revokeAccessToken(input: RevokeAccessTokenInput!): AccessToken!
+}

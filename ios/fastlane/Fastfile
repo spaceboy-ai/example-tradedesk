@@ -1,0 +1,220 @@
+# TestFlight lanes for Spaceboy device builds ("install on your iPhone").
+#
+# Run by .github/workflows/ios-build.yml (kind=testflight) on a macOS runner,
+# one lane per workflow step, so the platform can tell whose side a failure
+# is on from the step that failed:
+#
+#   testflight_prepare  "Prepare App Store Connect via fastlane" (Spaceboy's)
+#   testflight_build    "Build signed app via fastlane"          (the project's)
+#   testflight_upload   "Upload to TestFlight via fastlane"      (Spaceboy's)
+#   testflight_deploy   all three, for running by hand
+#
+# Driven entirely by environment variables the platform injects:
+#
+#   ASC_ISSUER_ID / ASC_KEY_ID / ASC_KEY_P8  App Store Connect API key
+#                                            (from the account's Apple
+#                                            integration, a masked job secret)
+#   APPLE_TEAM_ID                            Apple developer team id
+#   APP_BUNDLE_ID                            bundle id derived from the
+#                                            environment's deploySlug
+#   APP_DISPLAY_NAME                         project name shown on the phone
+#
+# The app ships under the *user's* Apple account (App Store guideline 4.2.6
+# requires template apps to ship under the end client's developer account).
+# The bundle id is registered through the App Store Connect API when missing.
+# The App Store Connect app RECORD cannot be created with an API key (Apple
+# refuses POST /v1/apps), so it must exist: the platform checks this before
+# a build is accepted, and testflight_prepare checks it again.
+
+default_platform(:ios)
+
+PUBLIC_GROUP_NAME = "Repobot Testers"
+# The app target in App.xcodeproj; signing settings go on it alone (as
+# xcargs they would reach the Swift package targets too).
+APP_TARGET = "AppIOS"
+IPA_DIR = File.expand_path("../build", __dir__)
+IPA_NAME = "App"
+
+platform :ios do
+  desc "Register the bundle id and its capabilities; require the App Store Connect app record"
+  lane :testflight_prepare do
+    with_asc_api_key do
+      bundle_id = ENV.fetch("APP_BUNDLE_ID")
+      ensure_bundle_id(bundle_id, ENV.fetch("APP_DISPLAY_NAME", "App"))
+      assert_app_record!(bundle_id, ENV.fetch("APP_DISPLAY_NAME", "App"))
+    end
+  end
+
+  desc "Build the Development flavor as a signed App Store .ipa"
+  lane :testflight_build do
+    with_asc_api_key do |_api_key, key_path|
+      bundle_id = ENV.fetch("APP_BUNDLE_ID")
+      team_id = ENV.fetch("APPLE_TEAM_ID")
+
+      # TestFlight rejects duplicate build numbers; a UTC timestamp always
+      # increases and needs no lookup (nor an app record).
+      increment_build_number(
+        xcodeproj: "App.xcodeproj",
+        build_number: Time.now.utc.strftime("%Y%m%d%H%M")
+      )
+
+      write_entitlements(deploy_manifest_auth_methods.include?("apple"))
+      # Automatic ("cloud") signing with the ASC API key: xcodebuild mints
+      # the certificate and profile through -allowProvisioningUpdates.
+      update_code_signing_settings(
+        path: File.expand_path("../App.xcodeproj", __dir__),
+        targets: [APP_TARGET],
+        use_automatic_signing: true,
+        team_id: team_id,
+        bundle_identifier: bundle_id,
+        entitlements_file_path: "App/App.entitlements"
+      )
+      xcargs = [
+        # The Development scheme archives the Release configuration, whose
+        # flavor is prod; TestFlight dev builds read Config.dev.plist (the
+        # file the workflow stamps) and use the dev auth URL scheme.
+        "FLAVOR=dev",
+        "AUTH_URL_SCHEME=baseapp-dev",
+        "-allowProvisioningUpdates",
+        "-authenticationKeyPath #{key_path.shellescape}",
+        "-authenticationKeyID #{ENV.fetch("ASC_KEY_ID").shellescape}",
+        "-authenticationKeyIssuerID #{ENV.fetch("ASC_ISSUER_ID").shellescape}",
+      ].join(" ")
+      build_app(
+        project: "App.xcodeproj",
+        scheme: "Development",
+        export_method: "app-store-connect",
+        export_team_id: team_id,
+        output_directory: IPA_DIR,
+        output_name: IPA_NAME,
+        # fastlane passes xcargs to -exportArchive as well, so the key
+        # reaches the export from here; export_xcargs would repeat the key
+        # arguments, which xcodebuild refuses.
+        xcargs: xcargs
+      )
+    end
+  end
+
+  desc "Upload the built .ipa to TestFlight and ensure the public install link"
+  lane :testflight_upload do
+    with_asc_api_key do |api_key|
+      bundle_id = ENV.fetch("APP_BUNDLE_ID")
+      upload_to_testflight(
+        api_key: api_key,
+        ipa: File.join(IPA_DIR, "#{IPA_NAME}.ipa"),
+        app_identifier: bundle_id,
+        team_id: ENV.fetch("APPLE_TEAM_ID"),
+        # Wait so the build can be attached to the public-link group below.
+        skip_waiting_for_build_processing: false,
+        distribute_external: true,
+        groups: [PUBLIC_GROUP_NAME],
+        changelog: "Development build from Spaceboy.",
+        notify_external_testers: false
+      )
+      # The platform reads the link back through the ASC API as well; this
+      # artifact is for humans debugging a run.
+      public_link = ensure_public_link(bundle_id)
+      File.write(
+        File.expand_path("testflight-result.json", __dir__),
+        { publicLink: public_link, bundleId: bundle_id }.to_json
+      )
+      UI.success("TestFlight public link: #{public_link}")
+    end
+  end
+
+  desc "Prepare, build and upload in one go (by hand; the workflow runs the three lanes as separate steps)"
+  lane :testflight_deploy do
+    testflight_prepare
+    testflight_build
+    testflight_upload
+  end
+end
+
+# Writes the .p8 the key arrives as (a secret env var) to disk for the
+# block, loads it as fastlane's API key (which also authorizes every
+# Spaceship::ConnectAPI call), and deletes the file afterwards.
+def with_asc_api_key
+  key_path = File.expand_path("asc_key.p8", __dir__)
+  File.write(key_path, ENV.fetch("ASC_KEY_P8"))
+  api_key = app_store_connect_api_key(
+    key_id: ENV.fetch("ASC_KEY_ID"),
+    issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+    key_filepath: key_path
+  )
+  yield(api_key, key_path)
+ensure
+  File.delete(key_path) if key_path && File.exist?(key_path)
+end
+
+# Registers the bundle id when missing (produce cannot use an API key) and
+# turns on Push Notifications, which the aps-environment entitlement needs.
+def ensure_bundle_id(bundle_id, display_name)
+  record = Spaceship::ConnectAPI::BundleId.find(bundle_id)
+  if record.nil?
+    begin
+      record = Spaceship::ConnectAPI::BundleId.create(
+        name: "#{display_name} Spaceboy".gsub(/[^A-Za-z0-9 ]/, " ").squeeze(" ").strip[0, 60],
+        platform: Spaceship::ConnectAPI::BundleIdPlatform::IOS,
+        identifier: bundle_id
+      )
+      UI.message("Registered bundle id #{bundle_id}")
+    rescue Spaceship::AccessForbiddenError, Spaceship::UnexpectedResponse => error
+      UI.user_error!("Apple refused to register bundle id #{bundle_id} for your team (#{error.message.to_s[0, 200]}). It may belong to another Apple team, or the API key's role cannot register identifiers (use an Admin key).")
+    end
+  end
+  wanted = [Spaceship::ConnectAPI::BundleIdCapability::Type::PUSH_NOTIFICATIONS]
+  have = record.get_capabilities.map(&:capability_type)
+  (wanted - have).each { |type| record.create_capability(type) }
+  record
+end
+
+def assert_app_record!(bundle_id, display_name)
+  return if Spaceship::ConnectAPI::App.find(bundle_id)
+  UI.user_error!("App Store Connect has no app with bundle id #{bundle_id}, and Apple does not let an API key create one. In App Store Connect choose Apps > + > New App: platform iOS, name \"#{display_name}\" (or any name not taken), bundle ID #{bundle_id}, SKU #{bundle_id}. Then start the build again.")
+end
+
+# The checked-in project carries no entitlements file; write it. Every
+# device build gets push notifications (aps-environment: the push kernel
+# registers APNs device tokens); Sign in with Apple when the pack wants it.
+def write_entitlements(wants_apple_signin)
+  entries = ["<key>aps-environment</key>\n<string>production</string>"]
+  entries << "<key>com.apple.developer.applesignin</key>\n<array>\n<string>Default</string>\n</array>" if wants_apple_signin
+  File.write(File.expand_path("../App/App.entitlements", __dir__), <<~ENTITLEMENTS)
+    <?xml version="1.0" encoding="UTF-8"?>
+    <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+    <plist version="1.0">
+    <dict>
+    #{entries.join("\n")}
+    </dict>
+    </plist>
+  ENTITLEMENTS
+end
+
+# Sign-in methods from the repo's deploy manifest (repobot.deploy.json at
+# the repo root, one level above ios/). Missing or malformed manifests mean
+# no extra capabilities — the kernel default (email codes) needs none.
+def deploy_manifest_auth_methods
+  manifest_path = File.expand_path("../../repobot.deploy.json", __dir__)
+  return [] unless File.exist?(manifest_path)
+  methods = JSON.parse(File.read(manifest_path))["authMethods"]
+  methods.is_a?(Array) ? methods.select { |method| method.is_a?(String) } : []
+rescue JSON::ParserError
+  []
+end
+
+# Finds or creates the shared public-link beta group and returns its link.
+# upload_to_testflight creates the group when missing, but without the
+# public link enabled — flip it on here.
+def ensure_public_link(bundle_id)
+  app = Spaceship::ConnectAPI::App.find(bundle_id)
+  UI.user_error!("App #{bundle_id} not found in App Store Connect after upload") if app.nil?
+  group = app.get_beta_groups.find { |candidate| candidate.name == PUBLIC_GROUP_NAME }
+  group ||= app.create_beta_group(group_name: PUBLIC_GROUP_NAME)
+  unless group.public_link_enabled
+    group = Spaceship::ConnectAPI.patch_beta_group(
+      group_id: group.id,
+      attributes: { publicLinkEnabled: true, publicLinkLimitEnabled: false }
+    ).first
+  end
+  group.public_link
+end

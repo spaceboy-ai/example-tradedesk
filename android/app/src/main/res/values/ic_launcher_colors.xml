@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The starter's neutral placeholder tile (same near-black as the default
+         iOS icon and favicons); stamp-app-icon.py replaces it with the edge
+         colour of the project's own icon. -->
+    <color name="ic_launcher_background">#141412</color>
+</resources>

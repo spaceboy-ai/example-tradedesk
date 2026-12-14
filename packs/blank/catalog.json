@@ -1,0 +1,14 @@
+{
+    "key": "blank",
+    "templateKey": "repobot-placeholder",
+    "title": "Spaceboy starter",
+    "description": "A blank, neutral starting page: near-black, one resting cursor, no copy. Build anything from scratch with your coding agent.",
+    "marketingExampleTitle": null,
+    "homePath": "/",
+    "previewPath": "/",
+    "homeViewDir": "web/app/src/View/Blank",
+    "base": "app",
+    "clientOnly": true,
+    "capabilities": ["IOS", "ANDROID"],
+    "isDefault": true
+}

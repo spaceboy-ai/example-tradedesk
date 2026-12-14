@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Split: Tallybird</title>
+        <style>
+            * { box-sizing: border-box; }
+            html, body { margin: 0; background: #f5f1e8; color: #1b1a17; font: 16px/1.5 "Inter", system-ui, sans-serif; }
+            .column { max-width: 480px; margin: 0 auto; padding: 16px; }
+            .top { display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
+            .top h1 { font: 600 24px "Fraunces", Georgia, serif; margin: 0; }
+            .top a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: #1b1a17; font-size: 14px; }
+            .receipt { background: #ffffff; border: 1px solid #d9d2c3; border-radius: 12px; padding: 16px; margin: 16px 0; }
+            .line { display: flex; justify-content: space-between; align-items: center; min-height: 56px; border-bottom: 1px solid #d9d2c3; }
+            .line:last-child { border-bottom: 0; }
+            .line strong { font-size: 17px; font-weight: 600; }
+            .line span { color: #5f5a52; font-size: 14px; }
+            .total { display: flex; justify-content: space-between; font-size: 19px; font-weight: 600; padding: 16px 0; }
+            .primary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; background: #0b6e4f; color: #ffffff; border: 0; border-radius: 12px; font: 600 17px "Inter", system-ui, sans-serif; }
+            .quiet { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; background: transparent; color: #1b1a17; border: 1px solid #d9d2c3; border-radius: 12px; font: 600 16px "Inter", system-ui, sans-serif; margin-top: 12px; }
+            .bar { height: 16px; border-radius: 12px; background: #d9d2c3; margin: 12px 0; }
+            .message { padding: 32px 0; }
+            .message h2 { font: 600 24px "Fraunces", Georgia, serif; margin: 0 0 8px; }
+            .message p { color: #5f5a52; margin: 0 0 24px; }
+        </style>
+    </head>
+    <body>
+        <div class="column">
+            <div class="top" data-region="top">
+                <h1>Thursday shop</h1>
+                <a href="/history">History</a>
+            </div>
+            <main id="content">
+                <section class="receipt" data-region="receipt">
+                    <div class="line"><div><strong>Oat milk, 2 L</strong><br /><span>Oona, Ravi</span></div><strong>€3.80</strong></div>
+                    <div class="line"><div><strong>Sourdough</strong><br /><span>Everyone</span></div><strong>€4.20</strong></div>
+                    <div class="line"><div><strong>Coffee beans</strong><br /><span>Teodor</span></div><strong>€12.90</strong></div>
+                    <div class="line"><div><strong>Washing powder</strong><br /><span>Everyone</span></div><strong>€31.65</strong></div>
+                </section>
+                <section data-region="action">
+                    <div class="total"><span>Total</span><span>€52.55</span></div>
+                    <button class="primary" type="button" data-primary>Send three shares</button>
+                    <button class="quiet" type="button">Add a line</button>
+                </section>
+            </main>
+        </div>
+        <script>
+            const state = new URLSearchParams(location.search).get("__state")
+            const content = document.getElementById("content")
+            if (state === "empty") {
+                content.innerHTML = '<section class="message" data-region="receipt"><h2>No receipt yet</h2><p>Photograph the receipt from the shop and its lines appear here.</p><button class="quiet" type="button">Add the first receipt</button></section>'
+            } else if (state === "loading") {
+                content.innerHTML = '<section class="receipt" data-region="receipt"><div class="bar"></div><div class="bar"></div><div class="bar"></div></section>'
+            } else if (state === "error") {
+                content.innerHTML = '<section class="message" data-region="receipt"><h2>The receipt could not be read</h2><p>The photo was too dark. Take it again in better light.</p><button class="quiet" type="button">Try again</button></section>'
+            }
+        </script>
+    </body>
+</html>

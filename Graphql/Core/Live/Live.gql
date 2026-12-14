@@ -1,0 +1,40 @@
+# Live updates (docs/live.md): pages follow declared topics through the
+# platform's live relay instead of polling. Root fields are declared here (not
+# in the app-owned Schema.gql) so a kernel refresh delivers them.
+
+"A topic a page asks to follow: a key declared in Services/Live/LiveTopics.ts."
+input LiveTopicInput {
+    key: String!
+    "The resource to follow, for memberOnly topics only (for example a project id)."
+    resourceId: String
+}
+
+input LiveTicketInput {
+    "1 to 20 topics; the whole request is refused if any one is."
+    topics: [LiveTopicInput!]!
+}
+
+type LiveTopicGrant {
+    key: String!
+    resourceId: String
+    "The relay's name for the topic; the stream's events carry it as `topic`."
+    topic: String!
+}
+
+type LiveTicket {
+    "The relay stream to open with EventSource (or a native SSE client): the ticket is in it."
+    url: String!
+    "Single use, bound to this page's origin (none for a native app), valid 60 seconds."
+    ticket: String!
+    expiresTime: Instant!
+    topics: [LiveTopicGrant!]!
+}
+
+extend type Mutation {
+    """
+    A single-use ticket to follow live topics, each checked against its declared rule
+    for the caller. Null when live updates are off (the project does not declare
+    LIVE, or the sandbox): poll instead.
+    """
+    liveTicket(input: LiveTicketInput!): LiveTicket
+}

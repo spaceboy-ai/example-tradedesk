@@ -1,0 +1,8 @@
+{
+    "$comment": "Seed files: app-owned starter files the kernel imports. Each is listed in its surface's .pristine-manifest.json with these frozen bytes, so a kernel refresh ADDS it to a project that lacks it and, because its hash never changes between kernel versions, never replaces or conflicts on it afterwards: the app owns it from then on. Never change a seed file's bytes (verify-ds-pristine.mjs fails in the kernel when they drift from this hash); ship new behaviour in kernel files instead. See docs/kernels.md, 'Seed files'.",
+    "files": {
+        "firebase/functions/src/Services/Mail/AppMailTemplates.ts": "5ea763307700ecd956fae57f25e1bc97c9f7ef61404f98a6fcd81b8777cbd78f",
+        "firebase/functions/src/Services/Mail/EmailBrand.generated.ts": "acf4433b39ce787e20c3603b57ee27d9b0fa42b40448ea43101d05f20beaa1bc",
+        "firebase/functions/src/Services/Identity/TestPersonaSeed.ts": "cb62de4ca184f0dd61b3439347153a89e591ac5760df9bb9c2ffc5b40ef8af11"
+    }
+}

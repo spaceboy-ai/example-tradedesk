@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <!-- Pre-hydration fallback only: after render the SEO kernel owns the
+             title and all document meta — pages declare it via <PageMeta>
+             (docs/seo.md). Don't add per-page meta tags here. The build
+             replaces this placeholder title with the project's name
+             (repobot.project.json marketing.siteName, else VITE_APP_NAME). -->
+        <title>Kestrel Desk</title>
+        <!-- Identity marker: the brief runner (scripts/brief/check.mjs) verifies
+             this app answers on its base URL before running page assertions. -->
+        <meta name="repobot-app" content="repobot-base" />
+        <!-- Default Spaceboy favicon; brand:generate (or replacing the files in
+             public/) rebrands a project with its own marks. -->
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <!-- No Google Fonts links here: a register or template page requests
+             only the Google-hosted faces it sets, when it renders
+             (web/design-system/src/theme/googleFonts.ts). Linking every
+             family up front cost six render-blocking stylesheets on every
+             page of every app. Self-hosted faces live in src/fonts.css. -->
+    </head>
+    <body>
+        <div id="root"></div>
+        <script type="module" src="/src/main.tsx"></script>
+    </body>
+</html>

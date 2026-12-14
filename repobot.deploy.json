@@ -1,0 +1,8 @@
+{
+    "templateKey": "repobot-auth",
+    "packKey": "auth",
+    "base": "app",
+    "clientOnly": false,
+    "capabilities": ["AUTH", "DATABASE", "EMAIL", "IOS", "ANDROID", "LIVE"],
+    "authMethods": ["email-code"]
+}

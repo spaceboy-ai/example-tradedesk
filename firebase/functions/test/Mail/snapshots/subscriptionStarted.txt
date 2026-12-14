@@ -1,0 +1,16 @@
+Subject: Your subscription to Studio plan has started
+
+Your subscription is active
+
+This confirms your subscription to Studio plan.
+
+    $29.00 / month
+
+Plan: Studio plan
+Order reference: csn_test_e5F6g7H8
+
+You can manage or cancel your subscription any time from your account's billing settings.
+
+--
+You received this receipt because this address was given at checkout. Keep it for your records.
+Fieldnote · Northgate Works, Inc.

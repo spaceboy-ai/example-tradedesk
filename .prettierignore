@@ -1,0 +1,15 @@
+node_modules
+lib
+dist
+generated
+storybook-static
+.dev
+.devdata
+package-lock.json
+# Machine-committed by the setup flow; gating on its formatting fails
+# check:all's prettier step and forces a full gate re-run during setup.
+docs/setup-brief.md
+# Generated from .cursor/rules/ by scripts/sync-agent-rules.mjs. The pre-commit
+# hook formatting them made them differ from their source (check:agent-rules
+# then fails), so they are kept byte-for-byte as generated.
+.claude/rules

@@ -1,0 +1,12 @@
+Subject: Confirm your email for Fieldnote
+
+Confirm your email
+
+Confirm this address to finish creating your Fieldnote account. You will be signed in automatically.
+
+Confirm email:
+https://auth.example.test/confirm?token=sample-link-token-for-a-rendered-email
+
+--
+You received this because this address was used to sign up for Fieldnote. If it was not you, ignore this email; nothing happens unless the address is confirmed.
+Fieldnote · Northgate Works, Inc.

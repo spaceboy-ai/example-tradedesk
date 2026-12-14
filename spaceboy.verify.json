@@ -1,0 +1,149 @@
+{
+    "schema": "spaceboy.verify.v1",
+    "personas": {
+        "member": {
+            "displayName": "Test Member",
+            "roles": []
+        },
+        "teammate": {
+            "displayName": "Test Teammate",
+            "roles": ["teammate-of:member"]
+        },
+        "trader": {
+            "displayName": "Test Trader",
+            "roles": []
+        }
+    },
+    "steps": [
+        {
+            "name": "site home page answers",
+            "http": {
+                "base": "site",
+                "path": "/"
+            },
+            "expect": {
+                "status": 200
+            }
+        },
+        {
+            "name": "the API refuses anonymous callers",
+            "graphql": {
+                "query": "query { currentUser { id } }"
+            },
+            "expect": {
+                "errorCode": "UNAUTHENTICATED"
+            }
+        },
+        {
+            "name": "a signed-in member sees their own user",
+            "as": "member",
+            "graphql": {
+                "query": "query { currentUser { id email } }"
+            },
+            "expect": {
+                "json": {
+                    "data.currentUser.id": {
+                        "exists": true
+                    }
+                }
+            }
+        },
+        {
+            "name": "a list query: inline input; sort: [] lists newest first",
+            "as": "member",
+            "graphql": {
+                "query": "query { projects(input: { connection: { pagination: { first: 5 }, sort: [] } }) { nodes { id } } }"
+            },
+            "expect": {
+                "json": {
+                    "data.projects.nodes": {
+                        "exists": true
+                    }
+                }
+            }
+        },
+        {
+            "name": "a teammate (roles: teammate-of:member, run after member) shares the member's account",
+            "as": "teammate",
+            "graphql": {
+                "query": "query { accountMembers { id accountRole } }"
+            },
+            "expect": {
+                "json": {
+                    "data.accountMembers": {
+                        "exists": true
+                    }
+                }
+            }
+        },
+        {
+            "name": "the simulated market lists twenty instruments with quotes",
+            "as": "trader",
+            "graphql": {
+                "query": "query { marketSnapshot { tick quotes { symbol lastPrice bid ask } } }"
+            },
+            "expect": {
+                "json": {
+                    "data.marketSnapshot.quotes": {
+                        "minLength": 20
+                    },
+                    "data.marketSnapshot.quotes.0.bid": {
+                        "type": "number"
+                    }
+                }
+            }
+        },
+        {
+            "name": "the order book and candles for one instrument",
+            "as": "trader",
+            "graphql": {
+                "query": "query { marketDepth(symbol: \"AUR7\") { bids { price quantity } asks { price quantity } candles { close } } }"
+            },
+            "expect": {
+                "json": {
+                    "data.marketDepth.bids": {
+                        "minLength": 3
+                    },
+                    "data.marketDepth.candles": {
+                        "minLength": 10
+                    }
+                }
+            }
+        },
+        {
+            "name": "a market order fills against the simulated book",
+            "as": "trader",
+            "graphql": {
+                "query": "mutation { placeMarketOrder(input: { idempotencyKey: \"verify-\", symbol: \"VEL3\", side: BUY, orderType: MARKET, quantity: 100 }) { order { status filledQuantity } } }"
+            },
+            "expect": {
+                "json": {
+                    "data.placeMarketOrder.order.status": "FILLED"
+                }
+            }
+        },
+        {
+            "name": "the trader's blotter shows the fill",
+            "as": "trader",
+            "graphql": {
+                "query": "query { myMarketTrades(limit: 5) { symbol quantity mine } }"
+            },
+            "expect": {
+                "json": {
+                    "data.myMarketTrades": {
+                        "minLength": 1
+                    }
+                }
+            }
+        },
+        {
+            "name": "anonymous callers cannot read the market",
+            "graphql": {
+                "query": "query { marketSnapshot { tick } }"
+            },
+            "expect": {
+                "errorCode": "UNAUTHENTICATED"
+            }
+        }
+    ]
+}

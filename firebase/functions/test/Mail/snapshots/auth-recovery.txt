@@ -1,0 +1,14 @@
+Subject: Your Fieldnote password reset code: 482913
+
+Reset your password
+
+Enter this code in Fieldnote to choose a new password. It expires in 10 minutes.
+
+    482913
+
+Or reset it with this link:
+https://auth.example.test/confirm?token=sample-link-token-for-a-rendered-email
+
+--
+You received this because a password reset was asked for this address. If it was not you, ignore this email; your password is unchanged.
+Fieldnote · Northgate Works, Inc.

@@ -1,0 +1,31 @@
+{
+    "$comment": "Project theme contract. The design system derives its tokens from this file: web (web/design-system/src/theme/themeConfig.ts) at build time, native via scripts/generate-native-theme.mjs. Edit this file to re-brand the whole app \u2014 see docs/design-system.md#theming.",
+    "brand": {
+        "primary": "#ff9f1a",
+        "primaryDark": "#ff9f1a"
+    },
+    "density": "compact",
+    "fontFamily": "system",
+    "mode": "dark",
+    "shell": {
+        "variant": "minimal",
+        "content": "flush"
+    },
+    "ui": {
+        "table": {
+            "style": "standard",
+            "pagination": "loadMore"
+        },
+        "forms": {
+            "presentation": "modal",
+            "width": "normal"
+        },
+        "errors": {
+            "presentation": "modal"
+        },
+        "loaders": {
+            "style": "gate"
+        }
+    },
+    "pack": "auth"
+}

@@ -1,0 +1,22 @@
+{
+    "$comment": "Project IA contract. Marketing pages render from this manifest at runtime through the landing kernel (web/app/src/View/Site/), and dashboard destinations are scaffolded from it by `npm run scaffold:ia`. Set on project create by the setup flow; extend it, don't bypass it \u2014 see docs/project-ia.md.",
+    "marketing": {
+        "preset": "dark-dev",
+        "pages": [],
+        "siteName": "Kestrel Desk"
+    },
+    "dashboard": {
+        "destinations": [
+            {
+                "id": "desk",
+                "path": "/desk",
+                "label": "Desk",
+                "blueprint": "custom",
+                "description": "The trading terminal: quotes, chart, book, blotter and tape for the simulated market."
+            }
+        ],
+        "shell": {
+            "variant": "minimal"
+        }
+    }
+}

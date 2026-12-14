@@ -1,0 +1,34 @@
+# Shop domain: the storefront exemplar composing the payments kernel. The
+# shop owns its server-side product catalog; checkout session types live in
+# Payments/Payments.gql. All fields here are public (see
+# publicOperationRootFields in GraphqlServer.ts) — buyers never sign in.
+
+type ShopProduct {
+    key: String!
+    name: String!
+    tagline: String!
+    "Price in the currency's minor units (cents for USD)."
+    priceMinorUnits: Int!
+    "Lowercase ISO currency code, e.g. \"usd\"."
+    currency: String!
+}
+
+input CreateCheckoutSessionInput {
+    idempotencyKey: String!
+    fields: CreateCheckoutSessionFields!
+}
+
+input CreateCheckoutSessionFields {
+    "The web app's origin (window.location.origin); success/cancel redirects are built from it."
+    origin: String!
+    "Which catalog product to charge for; omitted means the storefront's default product."
+    productKey: String
+    """
+    Optional same-origin path (e.g. "/orders") the checkout journey hands the
+    buyer back to: after server-verified payment the success page sends them
+    there with ?session=<id>, and the cancelled page links back to it. Must
+    start with a single "/", no scheme, at most 512 characters; anything else
+    is INVALID_ARGUMENT. Omitted keeps the kernel's own pages as the end.
+    """
+    returnPath: String
+}

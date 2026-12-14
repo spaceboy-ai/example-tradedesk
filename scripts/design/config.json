@@ -1,0 +1,123 @@
+{
+    "$comment": "Design process settings (docs/design/process.md). Kernel-owned and pristine-checked: a project cannot loosen a tolerance or demote a check. An owner acceptance (design/accepted.json) is the only way past a failing blocking check.",
+    "widths": { "phone": 390, "desktop": 1440 },
+    "viewportHeights": { "390": 844, "1440": 900 },
+    "ready": { "capMs": 20000, "quietMs": 500 },
+    "tiers": {
+        "S": {
+            "maxRoutes": 3,
+            "maxSurfaces": 1,
+            "kinds": ["tool", "internal"],
+            "directions": 1,
+            "reviewRounds": 1
+        },
+        "M": { "maxRoutes": 8, "maxSurfaces": 1, "directions": 3, "reviewRounds": 3 },
+        "L": {
+            "minRoutes": 9,
+            "minSurfaces": 2,
+            "kinds": ["consumer", "marketplace"],
+            "directions": 3,
+            "reviewRounds": 3
+        }
+    },
+    "kinds": ["console", "consumer", "marketplace", "tool", "docs", "internal"],
+    "forms": ["phone", "console", "page"],
+    "stateNames": ["empty", "loading", "error"],
+    "minScreens": {
+        "console": 6,
+        "consumer": 5,
+        "consumerPerSurface": true,
+        "marketplace": 7,
+        "docs": 4,
+        "tool": 2,
+        "internal": 2
+    },
+    "starterNames": ["spaceboy", "repobot", "my app", "untitled", "new project", "acme", "app"],
+    "checks": {
+        "D1": { "title": "Route coverage", "blocking": true },
+        "D2": { "title": "No overflow", "blocking": true },
+        "D3": { "title": "No page errors", "blocking": true },
+        "D4": { "title": "Contrast", "blocking": true },
+        "D5": { "title": "No placeholder text", "blocking": true },
+        "D6": { "title": "Landing page", "blocking": true },
+        "D7": { "title": "States exist", "blocking": true },
+        "D8": { "title": "Brand is set", "blocking": true },
+        "D9": { "title": "Phone targets", "blocking": true },
+        "D10": { "title": "One primary action", "blocking": false },
+        "D11": { "title": "Matches the spec's structure", "blocking": false },
+        "D12": { "title": "Tokens only", "blocking": false },
+        "D13": { "title": "Kernel safety", "blocking": true },
+        "D14": { "title": "Review was done", "blocking": true },
+        "D15": { "title": "Starter surfaces wear the theme", "blocking": true },
+        "DX1": { "title": "Directions are complete", "blocking": true },
+        "DX2": { "title": "Directions are distinct", "blocking": false },
+        "DX3": { "title": "Not the starter default", "blocking": true },
+        "E1": { "title": "Email plain-text part", "blocking": true },
+        "E2": { "title": "Email placeholder text", "blocking": true },
+        "E3": { "title": "Email contrast", "blocking": true },
+        "E4": { "title": "Email link text", "blocking": false },
+        "E5": { "title": "Email name and mark", "blocking": true },
+        "E6": { "title": "Email footer address", "blocking": true },
+        "E7": { "title": "Email subject", "blocking": true },
+        "E8": { "title": "Email image alt", "blocking": true }
+    },
+    "email": {
+        "maxPrintedUrl": 60,
+        "defaultSubjects": [
+            "subject",
+            "no subject",
+            "notification",
+            "hello",
+            "test",
+            "test email",
+            "message",
+            "email"
+        ]
+    },
+    "surfaces": [
+        { "id": "surface-auth", "surface": "auth", "url": "/login" },
+        { "id": "surface-auth-code", "surface": "auth", "url": "/magic-link?email=ada%40example.test" },
+        { "id": "surface-console", "surface": "console", "url": "/theme/console" },
+        { "id": "surface-checkout", "surface": "checkout", "url": "/checkout/cancelled" }
+    ],
+    "directionChecks": ["D2", "D4", "D5", "D9", "D10"],
+    "overflow": { "slackPx": 1 },
+    "contrast": { "normal": 4.5, "large": 3, "largePx": 24, "largeBoldPx": 19, "control": 3 },
+    "targets": { "blockBelowPx": 24, "recommendPx": 44, "minBodyPx": 14 },
+    "landing": { "minRegions": 4, "blankBelowFooterPx": 8 },
+    "states": { "blankStdev": 2 },
+    "structure": { "tolerance": 0.12 },
+    "tokens": {
+        "statusColours": [
+            "#16a34a",
+            "#22c55e",
+            "#f59e0b",
+            "#d97706",
+            "#dc2626",
+            "#ef4444",
+            "#2563eb",
+            "#3b82f6"
+        ],
+        "colourTolerance": 6,
+        "maxFamilies": 3,
+        "fontSizes": [12, 13, 14, 15, 16, 17, 19, 24, 26, 32, 44, 60, 72],
+        "fontSizeTolerance": 0.5
+    },
+    "distinctness": { "minAxes": 3, "groundLStar": 25, "accentHue": 40 },
+    "brand": {
+        "required": [
+            "web/app/public/favicon.ico",
+            "web/app/public/apple-touch-icon.png",
+            "web/app/public/brand/icon.png",
+            "web/app/public/brand/social.png"
+        ],
+        "recommended": [
+            "web/app/public/brand/icon.svg",
+            "web/app/public/brand/icon-192.png",
+            "web/app/public/brand/icon-512.png",
+            "web/app/public/manifest.webmanifest"
+        ],
+        "defaultTitles": ["spaceboy", "repobot", "vite app", "react app", ""]
+    },
+    "review": { "maxRounds": 3, "bar": 38, "keyBar": 42 }
+}

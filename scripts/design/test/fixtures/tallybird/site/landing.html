@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Tallybird: split a shared bill</title>
+        <style>
+            * { box-sizing: border-box; }
+            html, body { margin: 0; background: #f5f1e8; color: #1b1a17; font: 16px/1.5 "Inter", system-ui, sans-serif; }
+            a { color: inherit; }
+            .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+            header { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+            .mark { display: flex; align-items: center; gap: 8px; font: 600 19px "Fraunces", Georgia, serif; text-decoration: none; min-height: 44px; }
+            .mark svg { width: 24px; height: 24px; }
+            nav { display: flex; gap: 24px; }
+            nav a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; text-decoration: none; font-size: 14px; }
+            .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; padding: 64px 0; }
+            .kicker { font-size: 14px; color: #5f5a52; letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 12px; }
+            h1 { font: 600 60px/1.05 "Fraunces", Georgia, serif; margin: 0 0 16px; letter-spacing: -0.02em; }
+            .lede { font-size: 19px; color: #5f5a52; margin: 0 0 32px; max-width: 34em; }
+            .primary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; background: #0b6e4f; color: #ffffff; border-radius: 12px; text-decoration: none; font-weight: 600; }
+            .phone { background: #ffffff; border: 1px solid #d9d2c3; border-radius: 24px; padding: 24px; max-width: 360px; justify-self: center; width: 100%; }
+            .row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #d9d2c3; }
+            .row:last-child { border-bottom: 0; }
+            .numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 48px 0; border-top: 1px solid #d9d2c3; }
+            .numbers strong { display: block; font: 600 32px "Fraunces", Georgia, serif; }
+            .numbers span { color: #5f5a52; font-size: 14px; }
+            .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 48px 0; }
+            .steps h2, .closing h2 { font: 600 24px "Fraunces", Georgia, serif; margin: 0 0 8px; }
+            .steps p { margin: 0; color: #5f5a52; }
+            .closing { padding: 64px 0; text-align: left; }
+            footer { border-top: 1px solid #d9d2c3; padding: 32px 0; display: flex; justify-content: space-between; color: #5f5a52; font-size: 14px; }
+            @media (max-width: 700px) {
+                .wrap { padding: 0 16px; }
+                nav { gap: 8px; }
+                .hero, .numbers, .steps { grid-template-columns: 1fr; }
+                .hero { padding: 32px 0; gap: 32px; }
+                h1 { font-size: 44px; }
+                footer { flex-direction: column; gap: 8px; }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="wrap">
+            <header>
+                <a class="mark" href="/" aria-label="Tallybird home">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0b6e4f" /><path d="M7 13l3 3 7-8" stroke="#ffffff" stroke-width="2.4" fill="none" /></svg>
+                    Tallybird
+                </a>
+                <nav>
+                    <a href="#how">How it works</a>
+                    <a href="/history">History</a>
+                </nav>
+            </header>
+            <main>
+                <section class="hero" data-region="hero">
+                    <div>
+                        <p class="kicker">For shared flats</p>
+                        <h1>Split the bill before the milk runs out</h1>
+                        <p class="lede">Photograph a receipt, tick who had what, and send each housemate their share in one message.</p>
+                        <a class="primary" href="/split" data-primary>Split a bill</a>
+                    </div>
+                    <div class="phone" data-art>
+                        <div class="row"><span>Oona</span><span>€18.40</span></div>
+                        <div class="row"><span>Ravi</span><span>€11.25</span></div>
+                        <div class="row"><span>Teodor</span><span>€22.90</span></div>
+                    </div>
+                </section>
+                <section class="numbers" data-region="numbers">
+                    <div><strong>4,180</strong><span>bills split in Porto this month</span></div>
+                    <div><strong>€9.60</strong><span>average share per person</span></div>
+                    <div><strong>38 s</strong><span>from receipt to sent</span></div>
+                </section>
+                <section class="steps" id="how" data-region="steps">
+                    <div><h2>Snap the receipt</h2><p>Lines are read and priced for you.</p></div>
+                    <div><h2>Tick who had what</h2><p>Shared items divide evenly.</p></div>
+                    <div><h2>Send the shares</h2><p>Each housemate gets one clear total.</p></div>
+                </section>
+                <section class="closing" data-region="closing">
+                    <h2>The Thursday shop is €52.55. Tallybird knows who owes what.</h2>
+                </section>
+            </main>
+            <footer>
+                <span>Tallybird, Porto</span>
+                <span>Receipts stay on your phone.</span>
+            </footer>
+        </div>
+    </body>
+</html>

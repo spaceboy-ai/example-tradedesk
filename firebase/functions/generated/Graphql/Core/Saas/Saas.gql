@@ -1,0 +1,26 @@
+# Saas domain: the subscription exemplar composing the payments kernel — the
+# recurring-billing sibling of the Shop domain. The saas pack owns its
+# server-side plan catalog; subscription and checkout session types live in
+# Payments/Payments.gql. Unlike the shop's anonymous checkout, the mutation
+# here is authenticated (NOT in the public allowlist): recurring billing
+# entitles an account. See docs/payments.md.
+
+input CreateSubscriptionCheckoutSessionInput {
+    idempotencyKey: String!
+    fields: CreateSubscriptionCheckoutSessionFields!
+}
+
+input CreateSubscriptionCheckoutSessionFields {
+    "The web app's origin (window.location.origin); success/cancel redirects are built from it."
+    origin: String!
+    "Which catalog plan to subscribe to; omitted means the default plan."
+    productKey: String
+    """
+    Optional same-origin path (e.g. "/orders") the checkout journey hands the
+    buyer back to: after server-verified payment the success page sends them
+    there with ?session=<id>, and the cancelled page links back to it. Must
+    start with a single "/", no scheme, at most 512 characters; anything else
+    is INVALID_ARGUMENT. Omitted keeps the kernel's own pages as the end.
+    """
+    returnPath: String
+}
